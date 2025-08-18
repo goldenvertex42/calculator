@@ -17,24 +17,93 @@ function divide(a, b) {
     return a / b;
 }
 
-let currentInput = '';
-let previousInput = '';
-let operator = null;
+let firstInput = '';
+let secondInput = '';
+let currentOperator = null;
 
-function operate(operator, previousInput, currentInput) {
-    switch (operator) {
-        case '+' :
-            return add(previousInput, currentInput);
-        case '-' :
-            return subtract(previousInput, currentInput);
-        case '*' :
-            return multiply(previousInput, currentInput);
-        case '/' :
-            return divide(previousInput, currentInput);
-        default :
-            return 'Error: Invalid operator';
+function operate() {
+    let result;
+    const num1 = parseFloat(firstInput);
+    const num2 = parseFloat(secondInput);
+
+    switch (currentOperator) {
+        case '+':
+            result = add(num1, num2);
+            break;
+        case '-':
+            result = subtract(num1, num2);
+            break;
+        case '*':
+            result = multiply(num1, num2);
+            break;
+        case '/':
+            if (num2 === 0) {
+                result = 'Error'; // Handle division by zero
+            } else {
+                result = divide(num1, num2);
+            }
+            break;
+        default:
+            return;
     }
-
+    display.textContent = result;
 }
 
-console.log(operate('+', 4, 2));
+let display = document.querySelector('.display');
+let buttons = document.querySelectorAll('.button.number');
+let clear = document.querySelector('.clear');
+let operators = document.querySelectorAll('.button.operator');
+let equals = document.querySelector('.button.equals');
+let awaitingSecondInput = false;
+
+function handleNumberClick(e) {
+    value = e.target.textContent;
+    if (awaitingSecondInput) {
+        secondInput += value;
+        display.textContent = secondInput;
+    } else {
+        firstInput += value;
+        display.textContent = firstInput;
+    } 
+};
+
+function handleOperatorClick(e) {
+    if (firstInput === '') return;
+    if (secondInput !== '' && currentOperator !== null) {
+        operate();
+        firstInput = display.textContent;
+        secondInput = '';
+    }
+    currentOperator = e.target.textContent;
+    awaitingSecondInput = true;
+}
+
+function handleEqualsClick() {
+    if (firstInput === '' || secondInput === '' || currentOperator === null) return;
+    operate();
+    firstInput = display.textContent;
+    secondInput = '';
+    currentOperator = null;
+    awaitingSecondOperand = false;
+}
+
+function clearAll() {
+    display.textContent = '';
+    firstInput = '';
+    secondInput = ''
+    operator = '';
+    awaitingSecondInput = false;
+}
+
+buttons.forEach(function(button) {
+    button.addEventListener('click', handleNumberClick);
+});
+
+operators.forEach(function(button) {
+    button.addEventListener('click', handleOperatorClick);
+})
+
+equals.addEventListener('click', handleEqualsClick);
+
+clear.addEventListener('click', clearAll);
+    

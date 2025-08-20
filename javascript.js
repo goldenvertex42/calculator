@@ -55,6 +55,7 @@ let clear = document.querySelector('.clear');
 let operators = document.querySelectorAll('.button.operator');
 let equals = document.querySelector('.button.equals');
 let decimal = document.querySelector('.decimal');
+let backspace = document.querySelector('.backspace');
 let awaitingSecondInput = false;
 let decimalAllowed = true
 
@@ -120,6 +121,20 @@ function clearAll() {
     decimalAllowed = true;
 }
 
+function backSpace() {
+    if (awaitingSecondInput === true && display.textContent.length > 0) {
+        secondInput = display.textContent.slice(0, -1);
+        display.textContent = secondInput;
+    } else if (awaitingSecondInput === false && display.textContent.length > 0) {
+        firstInput = display.textContent.slice(0, -1);
+        display.textContent = firstInput;
+    } else if (currentValue.slice(-1) === '.') {
+        decimalAllowed = true;
+    } else {
+        display.textContent = '0';
+    }
+}
+
 buttons.forEach(function(button) {
     button.addEventListener('click', handleNumberClick);
 });
@@ -133,3 +148,5 @@ equals.addEventListener('click', handleEqualsClick);
 clear.addEventListener('click', clearAll);
 
 decimal.addEventListener('click', handleDecimalPoint);
+
+backspace.addEventListener('click', backSpace);

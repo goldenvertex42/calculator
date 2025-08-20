@@ -54,7 +54,9 @@ let buttons = document.querySelectorAll('.button.number');
 let clear = document.querySelector('.clear');
 let operators = document.querySelectorAll('.button.operator');
 let equals = document.querySelector('.button.equals');
+let decimal = document.querySelector('.decimal');
 let awaitingSecondInput = false;
+let decimalAllowed = true
 
 function handleNumberClick(e) {
     value = e.target.textContent;
@@ -67,6 +69,26 @@ function handleNumberClick(e) {
     } 
 };
 
+function handleDecimalPoint() {
+    value = '.';
+    if (decimalAllowed) {
+        if (awaitingSecondInput === true && ['0',''].includes(display.textContent)) {
+            secondInput += '0.';
+            display.textContent = secondInput;
+        } else if (awaitingSecondInput === true) {
+            secondInput += value;
+            display.textContent = secondInput;
+        } else if (awaitingSecondInput === false && ['0',''].includes(display.textContent)) {
+            firstInput += '0.';
+            display.textContent = firstInput;
+        } else {
+            firstInput += value;
+            display.textContent = firstInput;
+        }
+    }
+    decimalAllowed = false;
+}
+
 function handleOperatorClick(e) {
     if (firstInput === '') return;
     if (secondInput !== '' && currentOperator !== null) {
@@ -76,6 +98,7 @@ function handleOperatorClick(e) {
     }
     currentOperator = e.target.textContent;
     awaitingSecondInput = true;
+    decimalAllowed = true;
 }
 
 function handleEqualsClick() {
@@ -85,14 +108,16 @@ function handleEqualsClick() {
     secondInput = '';
     currentOperator = null;
     awaitingSecondOperand = false;
+    decimalAllowed = true;
 }
 
 function clearAll() {
     display.textContent = '';
     firstInput = '';
-    secondInput = ''
+    secondInput = '';
     operator = '';
     awaitingSecondInput = false;
+    decimalAllowed = true;
 }
 
 buttons.forEach(function(button) {
@@ -106,4 +131,5 @@ operators.forEach(function(button) {
 equals.addEventListener('click', handleEqualsClick);
 
 clear.addEventListener('click', clearAll);
-    
+
+decimal.addEventListener('click', handleDecimalPoint);

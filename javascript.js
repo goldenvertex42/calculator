@@ -1,3 +1,16 @@
+let firstInput = '';
+let secondInput = '';
+let currentOperator = null;
+let display = document.querySelector('.display');
+let buttons = document.querySelectorAll('.button.number');
+let clear = document.querySelector('.clear');
+let operators = document.querySelectorAll('.button.operator');
+let equals = document.querySelector('.button.equals');
+let decimal = document.querySelector('.decimal');
+let backspace = document.querySelector('.backspace');
+let awaitingSecondInput = false;
+let decimalAllowed = true;
+
 function add(a, b) {
     return a + b;
 }
@@ -16,10 +29,6 @@ function divide(a, b) {
     }
     return a / b;
 }
-
-let firstInput = '';
-let secondInput = '';
-let currentOperator = null;
 
 function operate() {
     let result;
@@ -49,26 +58,19 @@ function operate() {
     display.textContent = result;
 }
 
-let display = document.querySelector('.display');
-let buttons = document.querySelectorAll('.button.number');
-let clear = document.querySelector('.clear');
-let operators = document.querySelectorAll('.button.operator');
-let equals = document.querySelector('.button.equals');
-let decimal = document.querySelector('.decimal');
-let backspace = document.querySelector('.backspace');
-let awaitingSecondInput = false;
-let decimalAllowed = true
-
 function handleNumberClick(e) {
     value = e.target.textContent;
-    if (awaitingSecondInput) {
+    if (!isNaN(value) && value !== ' ') {
+        if (awaitingSecondInput) {
         secondInput += value;
         display.textContent = secondInput;
-    } else {
+        } else {
         firstInput += value;
         display.textContent = firstInput;
-    } 
+        }
+    }
 };
+
 
 function handleDecimalPoint() {
     value = '.';
@@ -108,7 +110,7 @@ function handleEqualsClick() {
     firstInput = display.textContent;
     secondInput = '';
     currentOperator = null;
-    awaitingSecondOperand = false;
+    awaitingSecondInput = false;
     decimalAllowed = true;
 }
 
@@ -141,6 +143,52 @@ function backSpace() {
     }
 }
 
+function handleNumberPress(e) {
+    value = e;
+    if (!isNaN(value) && value !== ' ') {
+        if (awaitingSecondInput) {
+        secondInput += value;
+        display.textContent = secondInput;
+        } else {
+        firstInput += value;
+        display.textContent = firstInput;
+        }
+    }
+}
+
+function handleOperatorPress(e) {
+    if (firstInput === '') return;
+    if (secondInput !== '' && currentOperator !== null) {
+        operate();
+        firstInput = display.textContent;
+        secondInput = '';
+    }
+    currentOperator = e;
+    awaitingSecondInput = true;
+    decimalAllowed = true;
+}
+
+function handleKeyPress(e) {
+    const key = e.key;
+
+    if (/\d/.test(key)) { // Numbers and decimal
+        handleNumberPress(key); 
+    } else if (key === '.') {
+        handleDecimalPoint();
+    } else if (['+', '-', '*', '/'].includes(key)) { // Operators
+        handleOperatorPress(key);
+    } else if (key === 'Enter') { // Equals
+        e.preventDefault();
+        operate();
+    } else if (key === '=') {
+        operate();
+    } else if (key === 'Backspace') { // Backspace
+        backSpace();
+    } else if (key === 'c' || key === 'Escape') { // Clear
+        clearAll();
+    }
+};
+
 buttons.forEach(function(button) {
     button.addEventListener('click', handleNumberClick);
 });
@@ -157,49 +205,4 @@ decimal.addEventListener('click', handleDecimalPoint);
 
 backspace.addEventListener('click', backSpace);
 
-document.addEventListener('keydown', function(e) {
-    const key = e.key;
-
-    switch (key) {
-        case '0':
-        case '1':
-        case '2':
-        case '3':
-        case '4':
-        case '5':
-        case '6':
-        case '7':
-        case '8':
-        case '9':
-            handleNumberClick(key);
-            break;
-        case '.':
-            handleDecimalPoint(key);
-            break;
-        case '+':
-        case '-':
-        case '*':
-        case '/':
-            // Handle operator input
-            handleOperatorClick(key);
-            break;
-        case '=':
-            operate(key);
-        case 'Enter':
-            // Perform calculation
-            e.preventDefault();
-            break;
-        case 'Backspace':
-            // Remove last character
-            backSpace(key);
-            break;
-        case 'Escape':
-        case 'c': // For 'c' to clear
-            // Clear all
-            clearAll(key);
-            break;
-        default:
-            // Ignore other keys
-            break;
-    }
-});
+document.addEventListener('keydown', handleKeyPress)

@@ -124,12 +124,18 @@ function clearAll() {
 function backSpace() {
     if (awaitingSecondInput === true && display.textContent.length > 0) {
         secondInput = display.textContent.slice(0, -1);
+        lastCharacterRemoved = display.textContent.slice(-1);
         display.textContent = secondInput;
+        if (lastCharacterRemoved === '.') {
+        decimalAllowed = true;
+        }
     } else if (awaitingSecondInput === false && display.textContent.length > 0) {
         firstInput = display.textContent.slice(0, -1);
+        lastCharacterRemoved = display.textContent.slice(-1);
         display.textContent = firstInput;
-    } else if (currentValue.slice(-1) === '.') {
+        if (lastCharacterRemoved === '.') {
         decimalAllowed = true;
+        }
     } else {
         display.textContent = '0';
     }
@@ -150,3 +156,50 @@ clear.addEventListener('click', clearAll);
 decimal.addEventListener('click', handleDecimalPoint);
 
 backspace.addEventListener('click', backSpace);
+
+document.addEventListener('keydown', function(e) {
+    const key = e.key;
+
+    switch (key) {
+        case '0':
+        case '1':
+        case '2':
+        case '3':
+        case '4':
+        case '5':
+        case '6':
+        case '7':
+        case '8':
+        case '9':
+            handleNumberClick(key);
+            break;
+        case '.':
+            handleDecimalPoint(key);
+            break;
+        case '+':
+        case '-':
+        case '*':
+        case '/':
+            // Handle operator input
+            handleOperatorClick(key);
+            break;
+        case '=':
+            operate(key);
+        case 'Enter':
+            // Perform calculation
+            e.preventDefault();
+            break;
+        case 'Backspace':
+            // Remove last character
+            backSpace(key);
+            break;
+        case 'Escape':
+        case 'c': // For 'c' to clear
+            // Clear all
+            clearAll(key);
+            break;
+        default:
+            // Ignore other keys
+            break;
+    }
+});
